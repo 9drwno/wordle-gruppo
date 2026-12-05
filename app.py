@@ -10,6 +10,44 @@ st.set_page_config(
 )
 
 
+# SFONDO PERSONALIZZATO
+
+import base64
+
+percorso_sfondo = Path(__file__).parent / "immagini" / "sfondo.png"
+
+with open(percorso_sfondo, "rb") as file:
+    immagine = base64.b64encode(file.read()).decode()
+
+st.markdown(
+    f"""
+    <style>
+
+    .stApp {{
+        background-image: url("data:image/png;base64,{immagine}");
+        background-size: cover;
+        background-position: center top;
+        background-repeat: no-repeat;
+        background-attachment: fixed;
+    }}
+
+    /* Contenitore principale */
+    .stMainBlockContainer {{
+        background: rgba(10, 17, 31, 0.78);
+        padding: 25px;
+        border-radius: 18px;
+    }}
+
+    /* Titoli */
+    h1, h2, h3, p, label {{
+        color: white !important;
+    }}
+
+    </style>
+    """,
+    unsafe_allow_html=True
+)
+
 # ==================================
 # CARICAMENTO PAROLE DA parole.txt
 # ==================================
@@ -180,36 +218,60 @@ if not st.session_state.finito:
 # VISUALIZZAZIONE GRIGLIA
 # ==================================
 
+
+# ==================================
+# VISUALIZZAZIONE GRIGLIA RESPONSIVE
+# ==================================
+
+colori = {
+    "green": "#538D4E",
+    "yellow": "#B59F3B",
+    "gray": "#3A3A3C"
+}
+
 for tentativo, risultato in st.session_state.tentativi:
 
-    colonne = st.columns(lunghezza)
+    caselle = ""
 
     for i in range(lunghezza):
 
-        colore = risultato[i]
+        colore = colori[risultato[i]]
 
-        colori = {
-            "green": "#538D4E",
-            "yellow": "#B59F3B",
-            "gray": "#3A3A3C"
-        }
+        caselle += f"""
+        <div style="
+            background-color: {colore};
+            color: white;
+            aspect-ratio: 1 / 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: clamp(16px, 5vw, 26px);
+            font-weight: bold;
+            border-radius: 5px;
+            border: 2px solid #555;
+            box-sizing: border-box;
+        ">
+            {tentativo[i]}
+        </div>
+        """
 
-        colonne[i].markdown(
-            f"""
-            <div style="
-                background-color:{colori[colore]};
-                color:white;
-                text-align:center;
-                padding:12px 0;
-                font-size:24px;
-                font-weight:bold;
-                border-radius:5px;
-            ">
-                {tentativo[i]}
-            </div>
-            """,
-            unsafe_allow_html=True
-        )
+    st.markdown(
+        f"""
+        <div style="
+            display: grid;
+            grid-template-columns: repeat({lunghezza}, minmax(0, 1fr));
+            gap: 5px;
+            width: 100%;
+            max-width: 360px;
+            margin: 5px auto;
+            box-sizing: border-box;
+        ">
+            {caselle}
+        </div>
+        """,
+        unsafe_allow_html=True
+    )
+
 
 
 # ==================================
@@ -228,9 +290,5 @@ if st.session_state.finito:
             f"La parola era {st.session_state.parola}."
         )
 
-
-# ==================================
-# VERIFICA FILE PAROLE
-# ==================================
 
 
